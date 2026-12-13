@@ -19,6 +19,9 @@ export default function Topbar() {
   const profRef = useRef(null)
   const { currentUser, userData } = useAuth()
   const userName = userData?.name || currentUser?.displayName || 'Farmer'
+  const farmerLocation = userData?.farmerDetails
+    ? [userData.farmerDetails.district, userData.farmerDetails.state].filter(Boolean).join(', ')
+    : 'Set farm location'
 
   // Close on outside click
   useEffect(() => {
@@ -119,7 +122,7 @@ export default function Topbar() {
             >
               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 text-white font-bold grid place-items-center text-sm">{userName.charAt(0).toUpperCase()}</div>
               <div className="text-left">
-                <div className="text-xs font-bold text-slate-900 leading-tight">{userName.split(' ')[0]} P.</div>
+                <div className="text-xs font-bold text-slate-900 leading-tight">{userName.split(' ')[0]}</div>
                 <div className="text-[10px] text-slate-500 leading-tight">Farmer · Pro</div>
               </div>
               <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform ${profile ? 'rotate-180' : ''}`} />
@@ -131,14 +134,14 @@ export default function Topbar() {
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white font-black grid place-items-center text-lg">{userName.charAt(0).toUpperCase()}</div>
                   <div>
                     <div className="font-bold text-slate-900">{userName}</div>
-                    <div className="text-xs text-slate-500">Nashik, Maharashtra</div>
+                    <div className="text-xs text-slate-500">{farmerLocation}</div>
                     <div className="text-[10px] inline-block mt-1 px-2 py-0.5 rounded-full bg-brand-100 text-brand-700 font-bold">PRO PLAN</div>
                   </div>
                 </div>
                 <ul className="mt-2 space-y-1">
-                  <MenuItem icon={User} label="My Profile" />
+                  <MenuItem icon={User} label="My Profile" href="#/profile" onClick={() => setProfile(false)} />
                   <MenuItem icon={Sprout} label="My Crops" href="#/crop" />
-                  <MenuItem icon={Settings} label="Settings" />
+                  <MenuItem icon={Settings} label="Settings" href="#/profile" onClick={() => setProfile(false)} />
                   <MenuItem icon={LogOut} label="Logout" danger onClick={async () => {
                     await signOut(auth)
                     window.location.hash = '#/login'

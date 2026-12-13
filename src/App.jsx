@@ -14,8 +14,10 @@ import Alerts from './pages/Alerts'
 import DiseaseScan from './pages/DiseaseScan'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import Profile from './pages/Profile'
 import useReveal from './hooks/useReveal'
 import { AuthProvider } from './context/AuthContext'
+import { WeatherProvider } from './context/WeatherContext'
 
 function Landing() {
   useReveal()
@@ -57,7 +59,9 @@ export default function App() {
 
   return (
     <AuthProvider>
-      <AppContent route={route} />
+      <WeatherProvider>
+        <AppContent route={route} />
+      </WeatherProvider>
     </AuthProvider>
   )
 }
@@ -71,5 +75,6 @@ function AppContent({ route }) {
   if (route.startsWith('#/call')) return <CallAgent />
   if (route.startsWith('#/alerts')) return <Alerts />
   if (route.startsWith('#/disease')) return <DiseaseScan />
+  if (route.startsWith('#/profile')) return <Profile />
   return <Landing />
 }
