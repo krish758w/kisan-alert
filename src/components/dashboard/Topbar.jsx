@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Search, Bell, Sun, Moon, ChevronDown, User, Settings, LogOut, Sprout } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { useLanguage } from '../../context/LanguageContext'
+import LanguageToggle from '../LanguageToggle'
 import { auth } from '../../firebase'
 import { signOut } from 'firebase/auth'
 
@@ -18,6 +20,7 @@ export default function Topbar() {
   const bellRef = useRef(null)
   const profRef = useRef(null)
   const { currentUser, userData } = useAuth()
+  const { t } = useLanguage()
   const userName = userData?.name || currentUser?.displayName || 'Farmer'
   const farmerLocation = userData?.farmerDetails
     ? [userData.farmerDetails.district, userData.farmerDetails.state].filter(Boolean).join(', ')
@@ -64,12 +67,13 @@ export default function Topbar() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={handleSearch}
-            placeholder="Search crops, disease scan, weather, calls... (Press Enter)"
+            placeholder={t('topbar.searchPlaceholder')}
             className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/60 border border-white/60 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/40"
           />
         </div>
 
         <div className="ml-auto flex items-center gap-2">
+          <LanguageToggle />
           {/* Theme toggle */}
           <button
             onClick={toggleTheme}
@@ -92,7 +96,7 @@ export default function Topbar() {
             {bell && (
               <div className="absolute right-0 mt-2 w-80 glass rounded-2xl p-3 shadow-2xl animate-fade-up z-50">
                 <div className="flex items-center justify-between px-2 pb-2 border-b border-white/60">
-                  <h4 className="font-bold text-slate-900 text-sm">Notifications</h4>
+                  <h4 className="font-bold text-slate-900 text-sm">{t('topbar.notifications')}</h4>
                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-red-500 text-white font-bold">{NOTIFICATIONS.length} new</span>
                 </div>
                 <ul className="mt-2 space-y-1 max-h-72 overflow-y-auto">
@@ -108,7 +112,7 @@ export default function Topbar() {
                   ))}
                 </ul>
                 <button className="mt-2 w-full py-2 rounded-xl text-xs font-bold text-brand-700 hover:bg-brand-50 transition">
-                  View all alerts →
+                  {t('topbar.viewAllAlerts')}
                 </button>
               </div>
             )}
@@ -123,7 +127,7 @@ export default function Topbar() {
               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 text-white font-bold grid place-items-center text-sm">{userName.charAt(0).toUpperCase()}</div>
               <div className="text-left">
                 <div className="text-xs font-bold text-slate-900 leading-tight">{userName.split(' ')[0]}</div>
-                <div className="text-[10px] text-slate-500 leading-tight">Farmer · Pro</div>
+                <div className="text-[10px] text-slate-500 leading-tight">{t('topbar.role')}</div>
               </div>
               <ChevronDown className={`w-4 h-4 text-slate-500 transition-transform ${profile ? 'rotate-180' : ''}`} />
             </button>
@@ -139,10 +143,10 @@ export default function Topbar() {
                   </div>
                 </div>
                 <ul className="mt-2 space-y-1">
-                  <MenuItem icon={User} label="My Profile" href="#/profile" onClick={() => setProfile(false)} />
-                  <MenuItem icon={Sprout} label="My Crops" href="#/crop" />
-                  <MenuItem icon={Settings} label="Settings" href="#/profile" onClick={() => setProfile(false)} />
-                  <MenuItem icon={LogOut} label="Logout" danger onClick={async () => {
+                  <MenuItem icon={User} label={t('topbar.myProfile')} href="#/profile" onClick={() => setProfile(false)} />
+                  <MenuItem icon={Sprout} label={t('topbar.myCrops')} href="#/crop" />
+                  <MenuItem icon={Settings} label={t('topbar.settings')} href="#/profile" onClick={() => setProfile(false)} />
+                  <MenuItem icon={LogOut} label={t('topbar.logout')} danger onClick={async () => {
                     await signOut(auth)
                     window.location.hash = '#/login'
                   }} />

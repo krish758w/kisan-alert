@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { MapPin, Map, Home, Ruler, CalendarRange, Sprout, Droplets, Layers, Sparkles, AlertCircle } from 'lucide-react'
+import { useLanguage } from '../../context/LanguageContext'
 import {
   STATES,
   findConflictingStateForPlace,
@@ -31,6 +32,7 @@ function normalizeLocationFields(data) {
 }
 
 export default function FarmerForm({ onGenerate, loading, initialData }) {
+  const { t } = useLanguage()
   const [form, setForm] = useState(() => {
     const loc = normalizeLocationFields(initialData)
     return {
@@ -148,21 +150,21 @@ export default function FarmerForm({ onGenerate, loading, initialData }) {
           <Sprout className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h2 className="font-bold text-slate-900">Farmer Details</h2>
-          <p className="text-xs text-slate-500">Fill in your farm profile</p>
+          <h2 className="font-bold text-slate-900">{t('crop.farmerDetails')}</h2>
+          <p className="text-xs text-slate-500">{t('crop.fillProfile')}</p>
         </div>
       </div>
 
       <div className="mt-6 space-y-4">
-        <Field icon={<MapPin className="w-4 h-4" />} label="State">
+        <Field icon={<MapPin className="w-4 h-4" />} label={t('crop.state')}>
           <Select value={form.state} onChange={handleStateChange} options={STATES} />
         </Field>
 
         <div className="grid grid-cols-2 gap-3">
-          <Field icon={<Map className="w-4 h-4" />} label="District">
+          <Field icon={<Map className="w-4 h-4" />} label={t('crop.district')}>
             <Select value={form.district} onChange={handleDistrictChange} options={districts} />
           </Field>
-          <Field icon={<Home className="w-4 h-4" />} label="Village / Tehsil">
+          <Field icon={<Home className="w-4 h-4" />} label={t('crop.village')}>
             <Select
               value={isCustomVillage ? OTHER_VILLAGE_OPTION : form.village}
               onChange={handleVillageSelectChange}
@@ -193,23 +195,23 @@ export default function FarmerForm({ onGenerate, loading, initialData }) {
         )}
 
         <div className="grid grid-cols-2 gap-3">
-          <Field icon={<Ruler className="w-4 h-4" />} label="Land Area (acres)">
+          <Field icon={<Ruler className="w-4 h-4" />} label={t('crop.landArea')}>
             <Input type="number" step="0.1" value={form.landArea} onChange={set('landArea')} />
           </Field>
-          <Field icon={<CalendarRange className="w-4 h-4" />} label="Season">
+          <Field icon={<CalendarRange className="w-4 h-4" />} label={t('crop.season')}>
             <Select value={form.season} onChange={set('season')} options={SEASONS} />
           </Field>
         </div>
 
-        <Field icon={<Sprout className="w-4 h-4" />} label="Current Crop">
+        <Field icon={<Sprout className="w-4 h-4" />} label={t('crop.currentCrop')}>
           <Select value={form.currentCrop} onChange={set('currentCrop')} options={CROPS} />
         </Field>
 
-        <Field icon={<Droplets className="w-4 h-4" />} label="Water Availability">
+        <Field icon={<Droplets className="w-4 h-4" />} label={t('crop.water')}>
           <ChipGroup value={form.water} onChange={(v) => setForm({ ...form, water: v })} options={WATER_LEVELS} />
         </Field>
 
-        <Field icon={<Layers className="w-4 h-4" />} label="Soil Type">
+        <Field icon={<Layers className="w-4 h-4" />} label={t('crop.soil')}>
           <ChipGroup value={form.soil} onChange={(v) => setForm({ ...form, soil: v })} options={SOIL_TYPES} />
         </Field>
       </div>
@@ -223,7 +225,7 @@ export default function FarmerForm({ onGenerate, loading, initialData }) {
                    disabled:opacity-70 disabled:cursor-not-allowed transition-all"
       >
         <Sparkles className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
-        {loading ? 'Analyzing...' : 'Generate Recommendation'}
+        {loading ? t('crop.analyzing') : t('crop.generate')}
       </button>
 
       <p className="mt-3 text-[11px] text-center text-slate-500">

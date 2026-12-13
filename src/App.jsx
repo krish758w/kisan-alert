@@ -18,6 +18,7 @@ import Profile from './pages/Profile'
 import useReveal from './hooks/useReveal'
 import { AuthProvider } from './context/AuthContext'
 import { WeatherProvider } from './context/WeatherContext'
+import { LanguageProvider } from './context/LanguageContext'
 import ProtectedRoute from './components/ProtectedRoute'
 
 function Landing() {
@@ -59,11 +60,13 @@ export default function App() {
   }, [])
 
   return (
-    <AuthProvider>
-      <WeatherProvider>
-        <AppContent route={route} />
-      </WeatherProvider>
-    </AuthProvider>
+    <LanguageProvider>
+      <AuthProvider>
+        <WeatherProvider>
+          <AppContent route={route} />
+        </WeatherProvider>
+      </AuthProvider>
+    </LanguageProvider>
   )
 }
 

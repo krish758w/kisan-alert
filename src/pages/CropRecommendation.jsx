@@ -6,6 +6,7 @@ import RecommendationCard from '../components/crop/RecommendationCard'
 import EmptyState from '../components/crop/EmptyState'
 import useReveal from '../hooks/useReveal'
 import { useAuth } from '../context/AuthContext'
+import { useLanguage } from '../context/LanguageContext'
 import { db } from '../firebase'
 import { doc, setDoc } from 'firebase/firestore'
 
@@ -49,6 +50,7 @@ const MOCK_RESULTS = {
 export default function CropRecommendation() {
   useReveal()
   const { currentUser, userData } = useAuth()
+  const { t } = useLanguage()
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState(null)
   const [saveStatus, setSaveStatus] = useState(null)
@@ -101,13 +103,13 @@ export default function CropRecommendation() {
             {/* Header */}
             <div className="reveal">
               <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass text-brand-700 text-xs font-semibold">
-                ✨ AI Powered · Weather + Gemini
+                ✨ {t('crop.badge')}
               </span>
               <h1 className="mt-3 text-2xl md:text-4xl font-black text-slate-900">
-                Smart <span className="bg-gradient-to-r from-brand-600 to-emerald-500 bg-clip-text text-transparent">Crop Recommendation</span>
+                {t('crop.title1')} <span className="bg-gradient-to-r from-brand-600 to-emerald-500 bg-clip-text text-transparent">{t('crop.title2')}</span>
               </h1>
               <p className="text-slate-600 mt-2 max-w-2xl">
-                Tell us about your farm. Our AI analyzes local weather, soil, water and market data to recommend the most profitable crop for your next season.
+                {t('crop.subtitle')}
               </p>
             </div>
 

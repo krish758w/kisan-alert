@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Leaf, Menu, X } from 'lucide-react'
+import LanguageToggle from './LanguageToggle'
 
 const links = [
   { label: 'Home', href: '#home' },
@@ -42,6 +43,7 @@ export default function Navbar() {
           </ul>
 
           <div className="hidden md:flex items-center gap-3">
+            <LanguageToggle />
             <a href="#/login" className="text-sm font-semibold text-slate-700 hover:text-brand-600">Login</a>
             <a href="#/login" className="btn-primary !py-2 !px-5 text-sm">Get Started</a>
           </div>
@@ -53,6 +55,7 @@ export default function Navbar() {
 
         {open && (
           <div className="md:hidden mt-2 glass rounded-2xl p-4 flex flex-col gap-3">
+            <div className="flex justify-end"><LanguageToggle compact /></div>
             {links.map((l) => (
               <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="text-slate-700 font-medium">{l.label}</a>
             ))}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Droplets, Wind, CloudRain, RefreshCw, WifiOff, AlertTriangle, MapPin } from 'lucide-react'
 import useWeather from '../../hooks/useWeather'
+import { useLanguage } from '../../context/LanguageContext'
 import { formatLocationName } from '../../services/weatherService'
 import WeatherIcon from '../weather/WeatherIcon'
 import LocationSelector from '../weather/LocationSelector'
@@ -24,6 +25,7 @@ export default function WeatherCard() {
     clearLocationError,
   } = useWeather()
 
+  const { t } = useLanguage()
   const [showLocationTools, setShowLocationTools] = useState(false)
 
   const locationName = formatLocationName(location)
@@ -40,7 +42,7 @@ export default function WeatherCard() {
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <div className="text-xs font-semibold uppercase tracking-widest text-brand-600">Weather</div>
+              <div className="text-xs font-semibold uppercase tracking-widest text-brand-600">{t('dash.weatherLabel')}</div>
               {updatedTime && !error && (
                 <span className="text-[10px] text-slate-400 font-medium">· {updatedTime}</span>
               )}
@@ -53,7 +55,7 @@ export default function WeatherCard() {
                 onClick={() => setShowLocationTools((v) => !v)}
                 className="text-[11px] font-semibold text-brand-700 hover:underline shrink-0"
               >
-                {showLocationTools ? 'Hide' : 'Change'}
+                {showLocationTools ? t('dash.hide') : t('dash.change')}
               </button>
             </div>
           </div>
@@ -130,9 +132,9 @@ export default function WeatherCard() {
             </div>
 
             <div className="mt-5 grid grid-cols-3 gap-2">
-              <MiniStat icon={<Droplets className="w-4 h-4" />} label="Humidity" value={`${current.humidity}%`} />
-              <MiniStat icon={<Wind className="w-4 h-4" />} label="Wind" value={`${current.windSpeed} km/h`} />
-              <MiniStat icon={<CloudRain className="w-4 h-4" />} label="Rain" value={`${current.rainProbability}%`} />
+              <MiniStat icon={<Droplets className="w-4 h-4" />} label={t('dash.humidity')} value={`${current.humidity}%`} />
+              <MiniStat icon={<Wind className="w-4 h-4" />} label={t('dash.wind')} value={`${current.windSpeed} km/h`} />
+              <MiniStat icon={<CloudRain className="w-4 h-4" />} label={t('dash.rain')} value={`${current.rainProbability}%`} />
             </div>
 
             <div className="mt-auto pt-4 border-t border-white/60">
@@ -152,10 +154,10 @@ export default function WeatherCard() {
                   disabled={loading}
                   className="inline-flex items-center gap-1 text-slate-500 hover:text-brand-700 font-medium disabled:opacity-50"
                 >
-                  <RefreshCw className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`} /> Refresh
+                  <RefreshCw className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`} /> {t('dash.refresh')}
                 </button>
                 <a href="#/weather" className="font-semibold text-brand-700 hover:underline">
-                  Full forecast →
+                  {t('dash.fullForecast')}
                 </a>
               </div>
             </div>

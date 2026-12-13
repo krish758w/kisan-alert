@@ -9,10 +9,12 @@ import QuickActions from '../components/dashboard/QuickActions'
 import RecommendationHistory from '../components/dashboard/RecommendationHistory'
 import useReveal from '../hooks/useReveal'
 import { useAuth } from '../context/AuthContext'
+import { useLanguage } from '../context/LanguageContext'
 
 export default function Dashboard() {
   useReveal()
   const { currentUser, userData } = useAuth()
+  const { t } = useLanguage()
   
   useEffect(() => {
     if (currentUser === null) {
@@ -38,9 +40,9 @@ export default function Dashboard() {
             {/* Welcome */}
             <div className="reveal">
               <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900">
-                Namaste, <span className="text-brand-600">{userName}</span> 👋
+                {t('dash.hello')} <span className="text-brand-600">{userName}</span> 👋
               </h1>
-              <p className="text-slate-600 mt-1">Here's what's happening on your farm today.</p>
+              <p className="text-slate-600 mt-1">{t('dash.subtitle')}</p>
             </div>
 
             {/* Row 1: Weather + Health + Today's Recommendation */}

@@ -2,6 +2,7 @@ import React, { useRef } from 'react'
 import { Camera, Upload, Sparkles, Image as ImageIcon, CheckCircle, RefreshCw } from 'lucide-react'
 import LeafVisual from './LeafVisual'
 import { SAMPLE_DISEASES, CROPS_LIST } from './diseaseDatabase'
+import { useLanguage } from '../../context/LanguageContext'
 
 export default function ImageUploader({
   selectedSample,
@@ -16,6 +17,8 @@ export default function ImageUploader({
 }) {
   const cameraInputRef = useRef(null)
   const fileInputRef = useRef(null)
+  const { lang, t } = useLanguage()
+  const isHi = lang === 'hi'
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0]
@@ -39,8 +42,12 @@ export default function ImageUploader({
             <Camera className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="font-bold text-slate-900 text-base">Capture / Upload Leaf</h2>
-            <p className="text-xs text-slate-500">पत्ती का फोटो लें या अपलोड करें</p>
+            <h2 className="font-bold text-slate-900 text-base">
+              {isHi ? 'पत्ती की फोटो लें / अपलोड करें' : 'Capture / Upload Leaf'}
+            </h2>
+            <p className="text-xs text-slate-500">
+              {isHi ? 'पत्ती की फोटो लें या गैलरी से अपलोड करें' : 'Take a leaf photo or upload from gallery'}
+            </p>
           </div>
         </div>
 
@@ -49,7 +56,7 @@ export default function ImageUploader({
             onClick={onClear}
             className="text-xs font-semibold text-slate-500 hover:text-red-500 transition"
           >
-            Clear / नया चुनें
+            {t('disease.clear')}
           </button>
         )}
       </div>
@@ -57,7 +64,7 @@ export default function ImageUploader({
       {/* Crop Filter Dropdown */}
       <div>
         <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-          Fasal Chunein (Crop Type)
+          {t('disease.selectCrop')}
         </label>
         <select
           value={selectedCrop}
@@ -85,7 +92,15 @@ export default function ImageUploader({
             {/* Overlay tag */}
             <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/70 backdrop-blur text-emerald-300 text-xs font-bold flex items-center gap-1.5 border border-emerald-400/30">
               <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
-              <span>{selectedSample ? `${selectedSample.crop} (${selectedSample.cropHindi})` : 'Custom Upload'}</span>
+              <span>
+                {selectedSample
+                  ? isHi
+                    ? selectedSample.cropHindi
+                    : selectedSample.crop
+                  : isHi
+                    ? 'कस्टम अपलोड'
+                    : 'Custom Upload'}
+              </span>
             </div>
           </div>
         ) : (
@@ -94,10 +109,10 @@ export default function ImageUploader({
               <Camera className="w-7 h-7 animate-bounce" />
             </div>
             <h3 className="font-bold text-slate-900 text-sm">
-              Take a clear leaf photo or browse
+              {t('disease.uploadTitle')}
             </h3>
             <p className="text-xs text-slate-500 mt-1 max-w-xs">
-              रोग ग्रसित पत्ती की साफ फोटो लें ताकि AI सही बीमारी पहचान सके
+              {t('disease.uploadHint')}
             </p>
 
             {/* Upload Buttons */}
@@ -109,7 +124,7 @@ export default function ImageUploader({
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-emerald-600 hover:from-brand-700 hover:to-emerald-700 text-white font-bold text-xs shadow-md shadow-brand-600/20 transition active:scale-95"
               >
                 <Camera className="w-4 h-4" />
-                <span>Camera se khinchein</span>
+                <span>{isHi ? 'कैमरा से खींचें' : 'Take Photo'}</span>
               </button>
 
               {/* Gallery / File Browse */}
@@ -119,7 +134,7 @@ export default function ImageUploader({
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-brand-400 text-slate-700 font-bold text-xs shadow-sm transition active:scale-95"
               >
                 <Upload className="w-4 h-4 text-brand-600" />
-                <span>Gallery se chunein</span>
+                <span>{isHi ? 'गैलरी से चुनें' : 'Choose from Gallery'}</span>
               </button>
             </div>
           </div>
@@ -143,12 +158,12 @@ export default function ImageUploader({
         />
       </div>
 
-      {/* Quick Test Demo Samples (Kisan/User ke instant test ke liye) */}
+      {/* Quick Test Demo Samples */}
       <div className="pt-2 border-t border-slate-100">
         <div className="flex items-center justify-between mb-3">
           <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-brand-600" />
-            <span>Test with Samples (डेमो पत्तियां)</span>
+            <span>{isHi ? 'डेमो सैंपल से टेस्ट करें' : 'Test with Samples'}</span>
           </label>
           <span className="text-[11px] text-slate-500 font-medium">1-Click Test</span>
         </div>
@@ -171,10 +186,10 @@ export default function ImageUploader({
                 <span className="text-xl">{sample.icon}</span>
                 <div className="min-w-0">
                   <div className={`text-xs font-bold truncate ${isSelected ? 'text-white' : 'text-slate-900'}`}>
-                    {sample.cropHindi}
+                    {isHi ? sample.cropHindi : sample.crop}
                   </div>
                   <div className={`text-[10px] truncate ${isSelected ? 'text-emerald-100' : 'text-slate-500'}`}>
-                    {sample.diseaseName}
+                    {isHi ? sample.diseaseHindi : sample.diseaseName}
                   </div>
                 </div>
               </button>
@@ -200,18 +215,20 @@ export default function ImageUploader({
           {isScanning ? (
             <>
               <RefreshCw className="w-5 h-5 animate-spin" />
-              <span>Scanning leaf textures with AI...</span>
+              <span>{isHi ? 'AI पत्ती की जांच कर रहा है...' : 'Scanning leaf textures with AI...'}</span>
             </>
           ) : (
             <>
               <Sparkles className="w-5 h-5" />
-              <span>⚡ Scan & Diagnose Crop (रोग की पहचान करें)</span>
+              <span>⚡ {isHi ? 'फसल रोग की पहचान करें' : 'Scan & Diagnose Crop'}</span>
             </>
           )}
         </button>
         {!hasSelection && (
           <p className="text-center text-xs text-slate-400 mt-2">
-            Pehle koi photo upload karein ya upar diye gaye demo sample par click karein
+            {isHi
+              ? 'पहले कोई फोटो अपलोड करें या ऊपर दिए गए डेमो सैंपल पर क्लिक करें'
+              : 'Upload a photo above or click a demo sample to begin'}
           </p>
         )}
       </div>

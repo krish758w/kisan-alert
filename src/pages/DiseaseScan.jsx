@@ -7,6 +7,7 @@ import LeafVisual from '../components/disease/LeafVisual'
 import ScanningAnimation from '../components/disease/ScanningAnimation'
 import { SAMPLE_DISEASES, GENERIC_DISEASE } from '../components/disease/diseaseDatabase'
 import useReveal from '../hooks/useReveal'
+import { useLanguage } from '../context/LanguageContext'
 import {
   Sparkles, Camera, PhoneCall, ShieldCheck, Sun, CheckCircle2,
   AlertCircle, Bug, HeartHandshake, HelpCircle, HardDrive, RotateCcw
@@ -27,6 +28,8 @@ function getInitialCache() {
 
 export default function DiseaseScan() {
   useReveal()
+  const { lang } = useLanguage()
+  const isHi = lang === 'hi'
   const cached = getInitialCache()
 
   const [selectedSample, setSelectedSample] = useState(() => (cached ? cached.selectedSample : SAMPLE_DISEASES[0]))
@@ -135,16 +138,30 @@ export default function DiseaseScan() {
                 {result && lastScannedAt && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-semibold animate-fade-in">
                     <HardDrive className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Chrome Cache: पिछली जांच सुरक्षित है ({lastScannedAt})</span>
+                    <span>
+                      {isHi
+                        ? `ब्राउज़र कैश: पिछली जांच सुरक्षित है (${lastScannedAt})`
+                        : `Saved in cache (${lastScannedAt})`}
+                    </span>
                   </span>
                 )}
               </div>
 
               <h1 className="mt-3 text-2xl md:text-4xl font-black text-slate-900">
-                Crop <span className="bg-gradient-to-r from-brand-600 to-emerald-500 bg-clip-text text-transparent">Disease Scanner</span> (फसल रोग डॉक्टर)
+                {isHi ? (
+                  <>
+                    फसल <span className="bg-gradient-to-r from-brand-600 to-emerald-500 bg-clip-text text-transparent">रोग स्कैनर</span>
+                  </>
+                ) : (
+                  <>
+                    Crop <span className="bg-gradient-to-r from-brand-600 to-emerald-500 bg-clip-text text-transparent">Disease Scanner</span>
+                  </>
+                )}
               </h1>
               <p className="text-slate-600 mt-2 max-w-2xl text-sm leading-relaxed">
-                पत्ती की फोटो अपलोड करें या नीचे दिए गए सैंपल में से चुनें। हमारा AI दृष्टि मॉडल बीमारी की पहचान करके सही रासायनिक दवा की मात्रा, जैविक नुस्खा और बचाव के उपाय बताएगा।
+                {isHi
+                  ? 'पत्ती की फोटो अपलोड करें या नीचे दिए गए सैंपल में से चुनें। हमारा AI मॉडल बीमारी की पहचान करके सही दवा की मात्रा, जैविक नुस्खा और बचाव के उपाय बताएगा।'
+                  : 'Upload a leaf photo or pick a sample below. Our AI vision model identifies the disease and recommends exact chemical dosages, organic remedies, and prevention steps.'}
               </p>
             </div>
 
@@ -169,6 +186,7 @@ export default function DiseaseScan() {
                   <ScanningContainer
                     selectedSample={selectedSample}
                     customImage={customImage}
+                    isHi={isHi}
                   />
                 ) : result ? (
                   <DiagnosisResult
@@ -176,7 +194,7 @@ export default function DiseaseScan() {
                     onReset={handleClear}
                   />
                 ) : (
-                  <EmptyDiseaseState onQuickStart={() => handleSelectSample(SAMPLE_DISEASES[0])} />
+                  <EmptyDiseaseState isHi={isHi} onQuickStart={() => handleSelectSample(SAMPLE_DISEASES[0])} />
                 )}
               </div>
             </div>
@@ -187,7 +205,7 @@ export default function DiseaseScan() {
   )
 }
 
-function ScanningContainer({ selectedSample, customImage }) {
+function ScanningContainer({ selectedSample, customImage, isHi }) {
   return (
     <div className="glass rounded-3xl p-6 md:p-8 min-h-[520px] flex flex-col items-center justify-center relative overflow-hidden">
       <div className="w-full max-w-md aspect-square relative rounded-2xl overflow-hidden shadow-2xl border border-emerald-500/40">
@@ -201,17 +219,19 @@ function ScanningContainer({ selectedSample, customImage }) {
 
       <div className="mt-6 text-center">
         <h3 className="text-lg font-black text-slate-900">
-          Analyzing Crop Pathology...
+          {isHi ? 'फसल रोग की जांच हो रही है...' : 'Analyzing Crop Pathology...'}
         </h3>
         <p className="text-xs text-slate-500 mt-1">
-          AI मॉडल पत्तियों के धब्बों और फफूंद के लक्षणों की जांच कर रहा है
+          {isHi
+            ? 'AI मॉडल पत्तियों के धब्बों और फफूंद के लक्षणों की जांच कर रहा है'
+            : 'AI vision model is inspecting leaf lesions and fungal patterns'}
         </p>
       </div>
     </div>
   )
 }
 
-function EmptyDiseaseState({ onQuickStart }) {
+function EmptyDiseaseState({ onQuickStart, isHi }) {
   return (
     <div className="glass rounded-3xl p-6 md:p-8 min-h-[520px] flex flex-col justify-between relative overflow-hidden">
       <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-brand-200/50 blur-3xl pointer-events-none" />
@@ -223,8 +243,14 @@ function EmptyDiseaseState({ onQuickStart }) {
             <Bug className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-xs font-bold text-brand-600 uppercase tracking-widest">Guide & Tips</span>
-            <h3 className="text-xl font-black text-slate-900">फोटो कैसे लें ताकि AI तुरंत बीमारी पकड़ सके?</h3>
+            <span className="text-xs font-bold text-brand-600 uppercase tracking-widest">
+              {isHi ? 'सुझाव और गाइड' : 'Guide & Tips'}
+            </span>
+            <h3 className="text-xl font-black text-slate-900">
+              {isHi
+                ? 'फोटो कैसे लें ताकि AI तुरंत बीमारी पकड़ सके?'
+                : 'How to take a clear leaf photo for accurate detection'}
+            </h3>
           </div>
         </div>
 
@@ -234,9 +260,13 @@ function EmptyDiseaseState({ onQuickStart }) {
             <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 grid place-items-center mb-2 text-sm font-bold">
               1
             </div>
-            <div className="text-xs font-bold text-slate-900">अच्छी रोशनी (Clear Daylight)</div>
+            <div className="text-xs font-bold text-slate-900">
+              {isHi ? 'अच्छी रोशनी' : 'Clear Daylight'}
+            </div>
             <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
-              धूप या साफ दिन के उजाले में फोटो लें ताकि पत्ती का असली रंग दिखे।
+              {isHi
+                ? 'धूप या साफ दिन के उजाले में फोटो लें ताकि पत्ती का असली रंग दिखे।'
+                : 'Capture in bright, natural daylight so leaf colors and spots stay accurate.'}
             </p>
           </div>
 
@@ -244,9 +274,13 @@ function EmptyDiseaseState({ onQuickStart }) {
             <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 grid place-items-center mb-2 text-sm font-bold">
               2
             </div>
-            <div className="text-xs font-bold text-slate-900">धब्बे पर फोकस (Focus on Lesion)</div>
+            <div className="text-xs font-bold text-slate-900">
+              {isHi ? 'धब्बे पर फोकस' : 'Focus on Lesion'}
+            </div>
             <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
-              बीमारी वाले धब्बे या मुड़ी हुई पत्तियों को कैमरे के केंद्र में रखें।
+              {isHi
+                ? 'बीमारी वाले धब्बे या मुड़ी हुई पत्तियों को कैमरे के केंद्र में रखें।'
+                : 'Keep the infected spots or curled leaf area centered in the camera frame.'}
             </p>
           </div>
 
@@ -254,9 +288,13 @@ function EmptyDiseaseState({ onQuickStart }) {
             <div className="w-8 h-8 rounded-xl bg-cyan-100 text-cyan-700 grid place-items-center mb-2 text-sm font-bold">
               3
             </div>
-            <div className="text-xs font-bold text-slate-900">धुंधलापन न हो (No Blur)</div>
+            <div className="text-xs font-bold text-slate-900">
+              {isHi ? 'धुंधलापन न हो' : 'No Motion Blur'}
+            </div>
             <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
-              हाथ को स्थिर रखकर 15 से 20 सेमी की दूरी से साफ फोटो खींचे।
+              {isHi
+                ? 'हाथ को स्थिर रखकर 15 से 20 सेमी की दूरी से साफ फोटो खींचे।'
+                : 'Hold steady about 15–20 cm away from the leaf for a sharp image.'}
             </p>
           </div>
         </div>
@@ -264,16 +302,18 @@ function EmptyDiseaseState({ onQuickStart }) {
         {/* Instant test callout */}
         <div className="mt-6 p-5 rounded-2xl bg-gradient-to-r from-brand-600 to-emerald-600 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl">
           <div>
-            <div className="font-bold text-sm">Abhi try karein bina photo khinche!</div>
+            <div className="font-bold text-sm">
+              {isHi ? 'बिना फोटो खींचे तुरंत टेस्ट करें!' : 'Try instantly without taking a photo!'}
+            </div>
             <div className="text-xs text-white/80 mt-0.5">
-              Tomato Early Blight demo leaf sample ready hai.
+              {isHi ? 'टमाटर अगेती झुलसा का डेमो सैंपल तैयार है।' : 'Tomato Early Blight demo leaf sample is ready.'}
             </div>
           </div>
           <button
             onClick={onQuickStart}
             className="px-4 py-2 rounded-xl bg-white text-brand-700 font-bold text-xs hover:bg-brand-50 transition shadow-md whitespace-nowrap"
           >
-            Load Tomato Sample →
+            {isHi ? 'टमाटर सैंपल लोड करें →' : 'Load Tomato Sample →'}
           </button>
         </div>
       </div>
@@ -282,10 +322,13 @@ function EmptyDiseaseState({ onQuickStart }) {
       <div className="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
         <div className="flex items-center gap-2">
           <PhoneCall className="w-4 h-4 text-emerald-600" />
-          <span>Kisan Toll-Free Helpline: <strong>1800-180-1551</strong></span>
+          <span>
+            {isHi ? 'किसान टोल-फ्री हेल्पलाइन: ' : 'Kisan Toll-Free Helpline: '}
+            <strong>1800-180-1551</strong>
+          </span>
         </div>
         <a href="#/call" className="font-bold text-brand-700 hover:underline">
-          Speak with AI Voice Doctor →
+          {isHi ? 'AI कृषि डॉक्टर से बात करें →' : 'Speak with AI Voice Doctor →'}
         </a>
       </div>
     </div>

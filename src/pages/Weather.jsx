@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 import useReveal from '../hooks/useReveal'
 import useWeather from '../hooks/useWeather'
+import { useLanguage } from '../context/LanguageContext'
 import { formatLocationName } from '../services/weatherService'
 
 function formatLastUpdated(timestamp) {
@@ -36,6 +37,7 @@ function formatLastUpdated(timestamp) {
 
 export default function Weather() {
   useReveal()
+  const { t } = useLanguage()
   const {
     location,
     weather,
@@ -75,16 +77,16 @@ export default function Weather() {
             <div className="reveal flex flex-wrap items-end justify-between gap-4">
               <div>
                 <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass text-brand-700 text-xs font-semibold">
-                  🌦️ Hyperlocal Intelligence · {locationName}
+                  🌦️ {t('weather.badge')} · {locationName}
                 </span>
                 <h1 className="mt-3 text-2xl md:text-4xl font-black text-slate-900">
-                  Weather <span className="bg-gradient-to-r from-brand-600 to-emerald-500 bg-clip-text text-transparent">Intelligence</span>
+                  {t('weather.title1')} <span className="bg-gradient-to-r from-brand-600 to-emerald-500 bg-clip-text text-transparent">{t('weather.title2')}</span>
                 </h1>
-                <p className="text-slate-600 mt-2">Real-time forecasts and farm-level advice, updated from Open-Meteo.</p>
+                <p className="text-slate-600 mt-2">{t('weather.subtitle')}</p>
               </div>
               <div className="glass rounded-2xl px-4 py-3 text-sm flex items-center gap-3">
                 <div>
-                  <div className="text-slate-500 text-xs">Last updated</div>
+                  <div className="text-slate-500 text-xs">{t('weather.lastUpdated')}</div>
                   <div className="font-bold text-slate-900">
                     {loading && !weather ? 'Fetching live data...' : error ? 'Unavailable' : formatLastUpdated(weather?.fetchedAt)}
                   </div>

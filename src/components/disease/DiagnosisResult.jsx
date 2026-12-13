@@ -3,8 +3,11 @@ import {
   Volume2, VolumeX, Share2, PhoneCall, ShieldCheck, AlertTriangle,
   FlaskConical, Sparkles, Sprout, CheckCircle2, RotateCcw, Printer, Info, Check
 } from 'lucide-react'
+import { useLanguage } from '../../context/LanguageContext'
 
 export default function DiagnosisResult({ data, onReset }) {
+  const { lang } = useLanguage()
+  const isHi = lang === 'hi'
   const [activeTab, setActiveTab] = useState('chemical') // 'chemical' | 'organic' | 'prevention'
   const [isSpeaking, setIsSpeaking] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -37,17 +40,20 @@ export default function DiagnosisResult({ data, onReset }) {
     }
 
     window.speechSynthesis.cancel()
-    const textToSpeak = audioText || `${cropHindi} में ${diseaseHindi} पाया गया है। कृपया संस्तुत उपचार का छिड़काव करें।`
+    const textToSpeak = isHi
+      ? audioText || `${cropHindi} में ${diseaseHindi} पाया गया है। कृपया संस्तुत उपचार का छिड़काव करें।`
+      : `${diseaseName} detected in ${crop}. ${summary}`
     const utterance = new SpeechSynthesisUtterance(textToSpeak)
-    
-    // Try to find a Hindi voice if available
+
     const voices = window.speechSynthesis.getVoices()
-    const hindiVoice = voices.find(v => v.lang.includes('hi') || v.lang.includes('Hindi'))
-    if (hindiVoice) {
-      utterance.voice = hindiVoice
+    if (isHi) {
+      const hindiVoice = voices.find((v) => v.lang.includes('hi') || v.lang.includes('Hindi'))
+      if (hindiVoice) utterance.voice = hindiVoice
       utterance.lang = 'hi-IN'
     } else {
-      utterance.lang = 'hi-IN'
+      const enVoice = voices.find((v) => v.lang.startsWith('en'))
+      if (enVoice) utterance.voice = enVoice
+      utterance.lang = 'en-IN'
     }
     
     utterance.rate = 0.95
@@ -103,15 +109,15 @@ export default function DiagnosisResult({ data, onReset }) {
               <span className="text-3xl">{icon || '🌱'}</span>
               <div>
                 <span className="text-xs font-semibold text-emerald-300 uppercase tracking-wider">
-                  {crop} · {cropHindi}
+                  {isHi ? cropHindi : crop}
                 </span>
-                <div className="text-xs text-slate-400">{pathogen} ({pathogenHindi})</div>
+                <div className="text-xs text-slate-400">{isHi ? pathogenHindi : pathogen}</div>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
               <span className={`px-3 py-1 rounded-full text-xs font-bold border ${severityColor}`}>
-                {severityHindi}
+                {isHi ? severityHindi : severity}
               </span>
               <span className="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold font-mono">
                 {confidence}% AI MATCH
@@ -121,20 +127,19 @@ export default function DiagnosisResult({ data, onReset }) {
 
           {/* Disease Title */}
           <div className="mt-5">
-            <div className="text-sm font-medium text-emerald-200">पहचाना गया रोग / Detected Diagnosis:</div>
-            <h2 className="text-2xl md:text-4xl font-black text-white mt-1">
-              {diseaseName}
-            </h2>
-            <div className="text-lg md:text-xl font-bold text-emerald-400 mt-0.5">
-              {diseaseHindi}
+            <div className="text-sm font-medium text-emerald-200">
+              {isHi ? 'पहचाना गया रोग:' : 'Detected Diagnosis:'}
             </div>
+            <h2 className="text-2xl md:text-4xl font-black text-white mt-1">
+              {isHi ? diseaseHindi : diseaseName}
+            </h2>
           </div>
 
           <p className="mt-4 text-sm text-slate-300 leading-relaxed max-w-3xl">
-            {summaryHindi || summary}
+            {isHi ? summaryHindi || summary : summary}
           </p>
 
-          {/* Voice Narration Bar ("सुनिए क्या करना है") */}
+          {/* Voice Narration Bar */}
           <div className="mt-6 p-4 rounded-2xl bg-white/10 backdrop-blur border border-white/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <button
@@ -144,13 +149,13 @@ export default function DiagnosisResult({ data, onReset }) {
                     ? 'bg-rose-500 text-white animate-pulse'
                     : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold'
                 }`}
-                title={isSpeaking ? 'Awaaz rokein' : 'Awaaz me sunein'}
+                title={isSpeaking ? (isHi ? 'आवाज़ रोकें' : 'Stop Audio') : (isHi ? 'आवाज़ में सुनें' : 'Listen')}
               >
                 {isSpeaking ? <VolumeX className="w-6 h-6" /> : <Volume2 className="w-6 h-6" />}
               </button>
               <div>
                 <div className="text-sm font-bold text-white flex items-center gap-2">
-                  <span>Awaaz me sunein (Voice Audio)</span>
+                  <span>{isHi ? 'आवाज़ में सुनें' : 'Listen to Diagnosis'}</span>
                   {isSpeaking && (
                     <span className="flex gap-1 items-end h-3">
                       <span className="w-1 bg-emerald-400 h-2 animate-bounce" />
@@ -160,7 +165,9 @@ export default function DiagnosisResult({ data, onReset }) {
                   )}
                 </div>
                 <div className="text-xs text-emerald-200/80">
-                  {isSpeaking ? 'Bol kar samjha raha hai... (Speaking)' : 'Audio dabayein aur poora ilaj Hindi me sunein'}
+                  {isSpeaking
+                    ? isHi ? 'बोलकर समझा रहा है...' : 'Speaking...'
+                    : isHi ? 'बटन दबाएं और पूरा इलाज हिंदी में सुनें' : 'Tap to hear the full diagnosis and treatment'}
                 </div>
               </div>
             </div>
@@ -172,14 +179,14 @@ export default function DiagnosisResult({ data, onReset }) {
                 className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-md transition"
               >
                 <Share2 className="w-4 h-4" />
-                WhatsApp पर्ची
+                {isHi ? 'WhatsApp पर्ची' : 'Share Prescription'}
               </button>
               <a
                 href="#/call"
                 className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white font-semibold text-xs border border-white/20 transition"
               >
                 <PhoneCall className="w-4 h-4 text-emerald-300" />
-                Call Krishi Doctor
+                {isHi ? 'कृषि डॉक्टर से बात करें' : 'Call Agri Doctor'}
               </a>
             </div>
           </div>
@@ -194,28 +201,25 @@ export default function DiagnosisResult({ data, onReset }) {
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-slate-900 text-base">Key Symptoms (रोग के मुख्य लक्षण)</h3>
-              <p className="text-xs text-slate-500">पत्तियों पर दिखने वाले प्रमुख लक्षण व पहचान के बिंदु</p>
+              <h3 className="font-bold text-slate-900 text-base">
+                {isHi ? 'रोग के मुख्य लक्षण' : 'Key Symptoms'}
+              </h3>
+              <p className="text-xs text-slate-500">
+                {isHi ? 'पत्तियों पर दिखने वाले प्रमुख लक्षण व पहचान के बिंदु' : 'Visible signs and indicators on affected leaves'}
+              </p>
             </div>
           </div>
 
           <div className="mt-4 grid sm:grid-cols-2 gap-3">
             {symptoms.map((s, idx) => {
-              const hindiText = symptomsHindi?.[idx]
+              const displaySymptom = isHi ? symptomsHindi?.[idx] || s : s
               return (
                 <div key={idx} className="flex items-start gap-3 p-3.5 rounded-2xl bg-white/90 border border-slate-100 shadow-sm hover:border-amber-300 transition">
                   <div className="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 font-bold text-xs grid place-items-center shrink-0 mt-0.5">
                     {idx + 1}
                   </div>
-                  <div className="space-y-1">
-                    {hindiText && (
-                      <div className="text-xs font-bold text-slate-900 leading-snug">
-                        {hindiText}
-                      </div>
-                    )}
-                    <div className="text-[11px] text-slate-500 font-medium leading-relaxed">
-                      {s}
-                    </div>
+                  <div className="text-xs font-semibold text-slate-800 leading-relaxed">
+                    {displaySymptom}
                   </div>
                 </div>
               )
@@ -235,7 +239,7 @@ export default function DiagnosisResult({ data, onReset }) {
           }`}
         >
           <FlaskConical className="w-4 h-4" />
-          🧪 रासायनिक उपचार (Chemical)
+          {isHi ? '🧪 रासायनिक उपचार' : '🧪 Chemical Treatment'}
         </button>
         <button
           onClick={() => setActiveTab('organic')}
@@ -246,7 +250,7 @@ export default function DiagnosisResult({ data, onReset }) {
           }`}
         >
           <Sprout className="w-4 h-4" />
-          🌿 जैविक व देसी नुस्खा (Organic)
+          {isHi ? '🌿 जैविक व देसी नुस्खा' : '🌿 Organic Remedy'}
         </button>
         <button
           onClick={() => setActiveTab('prevention')}
@@ -257,7 +261,7 @@ export default function DiagnosisResult({ data, onReset }) {
           }`}
         >
           <ShieldCheck className="w-4 h-4" />
-          🛡️ बचाव व रोकथाम (Prevention)
+          {isHi ? '🛡️ बचाव व रोकथाम' : '🛡️ Prevention'}
         </button>
       </div>
 
@@ -267,10 +271,12 @@ export default function DiagnosisResult({ data, onReset }) {
           <div className="flex items-center justify-between">
             <div>
               <h4 className="font-bold text-slate-900 text-base">{chemicalRemedy?.title}</h4>
-              <p className="text-xs text-slate-500">Go to local Krishi Seva Kendra with these exact salts and dosages</p>
+              <p className="text-xs text-slate-500">
+                {isHi ? 'नज़दीकी कृषि सेवा केंद्र से यही दवा और मात्रा लें' : 'Purchase these exact active ingredients and dosages from your local agri store'}
+              </p>
             </div>
             <span className="text-[10px] px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold">
-              Follow Precautions
+              {isHi ? 'सावधानी बरतें' : 'Follow Precautions'}
             </span>
           </div>
 
@@ -285,13 +291,13 @@ export default function DiagnosisResult({ data, onReset }) {
                     <span>{item.name}</span>
                   </div>
                   <div className="inline-block px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold font-mono">
-                    मात्रा (Dosage): {item.dose}
+                    {isHi ? 'मात्रा:' : 'Dosage:'} {item.dose}
                   </div>
                 </div>
                 {item.timing && (
                   <div className="mt-2 text-xs text-slate-600 pl-8 flex items-center gap-1.5">
                     <Info className="w-3.5 h-3.5 text-slate-400" />
-                    <span><strong>स्प्रे समय (Timing):</strong> {item.timing}</span>
+                    <span><strong>{isHi ? 'स्प्रे समय:' : 'Timing:'}</strong> {item.timing}</span>
                   </div>
                 )}
               </div>
@@ -301,7 +307,10 @@ export default function DiagnosisResult({ data, onReset }) {
           <div className="mt-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
             <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <div>
-              <strong>सावधानी (Pesticide Safety):</strong> तेज धूप या दोपहर में छिड़काव न करें। सुबह 8 से 11 बजे या शाम को 4 बजे के बाद छिड़काव करें। मास्क और दस्ताने अवश्य पहनें।
+              <strong>{isHi ? 'सावधानी:' : 'Pesticide Safety:'}</strong>{' '}
+              {isHi
+                ? 'तेज धूप या दोपहर में छिड़काव न करें। सुबह 8 से 11 बजे या शाम को 4 बजे के बाद छिड़काव करें। मास्क और दस्ताने अवश्य पहनें।'
+                : 'Avoid spraying in harsh midday sun. Spray between 8–11 AM or after 4 PM, and always wear a mask and gloves.'}
             </div>
           </div>
         </div>
@@ -312,7 +321,9 @@ export default function DiagnosisResult({ data, onReset }) {
         <div className="glass rounded-3xl p-6 md:p-7 space-y-4">
           <div>
             <h4 className="font-bold text-slate-900 text-base">{organicRemedy?.title}</h4>
-            <p className="text-xs text-slate-500">Low-cost, zero-chemical natural treatments made from farm ingredients</p>
+            <p className="text-xs text-slate-500">
+              {isHi ? 'खेत के संसाधनों से बना कम लागत वाला जैविक उपचार' : 'Low-cost, zero-chemical natural treatments made from farm ingredients'}
+            </p>
           </div>
 
           <div className="space-y-3 mt-4">
@@ -326,7 +337,7 @@ export default function DiagnosisResult({ data, onReset }) {
                     <span>{item.name}</span>
                   </div>
                   <div className="inline-block px-3 py-1 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold">
-                    अनुपात: {item.dose}
+                    {isHi ? 'अनुपात:' : 'Ratio:'} {item.dose}
                   </div>
                 </div>
                 <p className="mt-2 text-xs text-slate-600 pl-8 leading-relaxed">
@@ -342,8 +353,12 @@ export default function DiagnosisResult({ data, onReset }) {
       {activeTab === 'prevention' && (
         <div className="glass rounded-3xl p-6 md:p-7 space-y-4">
           <div>
-            <h4 className="font-bold text-slate-900 text-base">भविष्य में रोकथाम और बचाव (Prevention Guidelines)</h4>
-            <p className="text-xs text-slate-500">Follow these farm practices to stop the disease from recurring next season</p>
+            <h4 className="font-bold text-slate-900 text-base">
+              {isHi ? 'भविष्य में रोकथाम और बचाव' : 'Prevention Guidelines'}
+            </h4>
+            <p className="text-xs text-slate-500">
+              {isHi ? 'अगले मौसम में रोग से बचाव के लिए ये तरीके अपनाएं' : 'Follow these farm practices to stop the disease from recurring next season'}
+            </p>
           </div>
 
           <ul className="space-y-2.5 mt-4">
@@ -364,7 +379,7 @@ export default function DiagnosisResult({ data, onReset }) {
           className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl glass hover:bg-white text-slate-700 font-bold text-sm shadow-sm transition"
         >
           <RotateCcw className="w-4 h-4 text-brand-600" />
-          Scan Another Leaf (नया फोटो जांचें)
+          {isHi ? 'नया फोटो जांचें' : 'Scan Another Leaf'}
         </button>
 
         <div className="flex items-center gap-2">
@@ -373,14 +388,14 @@ export default function DiagnosisResult({ data, onReset }) {
             className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl glass hover:bg-white text-slate-700 font-semibold text-sm shadow-sm transition"
           >
             <Printer className="w-4 h-4 text-slate-500" />
-            Print पर्ची
+            {isHi ? 'पर्ची प्रिंट करें' : 'Print Prescription'}
           </button>
           <button
             onClick={handleWhatsAppShare}
             className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-xl shadow-emerald-600/30 transition"
           >
             <Share2 className="w-4 h-4" />
-            दुकानदार को WhatsApp भेजें
+            {isHi ? 'दुकानदार को WhatsApp भेजें' : 'Send to Dealer on WhatsApp'}
           </button>
         </div>
       </div>
