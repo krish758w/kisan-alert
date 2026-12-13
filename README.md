@@ -6,7 +6,7 @@ Modern glassmorphism landing page for Kisan Alert, an AI-powered agriculture ass
 - React 18 + Vite
 - Tailwind CSS
 - lucide-react icons
-
+## aryan gandu 
 ## Run
 ```bash
 npm install
