@@ -16,7 +16,13 @@ export const AuthProvider = ({ children }) => {
     let unsubscribeSnapshot = null;
 
     const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+
       setCurrentUser(user);
+      setLoading(false);
       
       if (user) {
         const docRef = doc(db, 'users', user.uid);
@@ -26,17 +32,11 @@ export const AuthProvider = ({ children }) => {
           } else {
             setUserData(null);
           }
-          setLoading(false);
         }, (error) => {
           console.error("Error fetching user data:", error);
-          setLoading(false);
         });
       } else {
         setUserData(null);
-        if (unsubscribeSnapshot) {
-          unsubscribeSnapshot();
-        }
-        setLoading(false);
       }
     });
 
@@ -48,7 +48,8 @@ export const AuthProvider = ({ children }) => {
 
   const value = {
     currentUser,
-    userData
+    userData,
+    loading
   };
 
   return (

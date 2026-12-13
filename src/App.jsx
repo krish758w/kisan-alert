@@ -16,6 +16,7 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import useReveal from './hooks/useReveal'
 import { AuthProvider } from './context/AuthContext'
+import ProtectedRoute from './components/ProtectedRoute'
 
 function Landing() {
   useReveal()
@@ -63,13 +64,13 @@ export default function App() {
 }
 
 function AppContent({ route }) {
-  if (route.startsWith('#/dashboard')) return <Dashboard />
+  if (route.startsWith('#/dashboard')) return <ProtectedRoute><Dashboard /></ProtectedRoute>
   if (route.startsWith('#/login')) return <Login />
   if (route.startsWith('#/register')) return <Register />
-  if (route.startsWith('#/crop')) return <CropRecommendation />
-  if (route.startsWith('#/weather')) return <Weather />
-  if (route.startsWith('#/call')) return <CallAgent />
-  if (route.startsWith('#/alerts')) return <Alerts />
-  if (route.startsWith('#/disease')) return <DiseaseScan />
+  if (route.startsWith('#/crop')) return <ProtectedRoute><CropRecommendation /></ProtectedRoute>
+  if (route.startsWith('#/weather')) return <ProtectedRoute><Weather /></ProtectedRoute>
+  if (route.startsWith('#/call')) return <ProtectedRoute><CallAgent /></ProtectedRoute>
+  if (route.startsWith('#/alerts')) return <ProtectedRoute><Alerts /></ProtectedRoute>
+  if (route.startsWith('#/disease')) return <ProtectedRoute><DiseaseScan /></ProtectedRoute>
   return <Landing />
 }
