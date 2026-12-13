@@ -1,38 +1,29 @@
 import React, { useMemo } from 'react'
 import { LineChart, CloudRain } from 'lucide-react'
 
-export default function ForecastChart({ daily }) {
-  const week = daily || []
-  const W = 700
-  const H = 220
-  const P = 40
+const week = [
+  { d: 'Mon', hi: 30, lo: 22, rain: 10 },
+  { d: 'Tue', hi: 28, lo: 21, rain: 20 },
+  { d: 'Wed', hi: 25, lo: 19, rain: 85 },
+  { d: 'Thu', hi: 26, lo: 20, rain: 60 },
+  { d: 'Fri', hi: 29, lo: 22, rain: 15 },
+  { d: 'Sat', hi: 32, lo: 24, rain: 5 },
+  { d: 'Sun', hi: 31, lo: 23, rain: 10 },
+]
 
-  const { maxT, minT, hiPath, loPath, areaPath, peakDay } = useMemo(() => {
-    if (week.length === 0) {
-      return { maxT: 35, minT: 15, hiPath: '', loPath: '', areaPath: '', peakDay: null }
-    }
-    const maxVal = Math.max(...week.map((w) => w.hi)) + 2
-    const minVal = Math.min(...week.map((w) => w.lo)) - 2
-    const denomX = Math.max(week.length - 1, 1)
-    const denomY = Math.max(maxVal - minVal, 1)
+export default function ForecastChart() {
+  const W = 700, H = 220, P = 40
+  const maxT = Math.max(...week.map(w => w.hi)) + 2
+  const minT = Math.min(...week.map(w => w.lo)) - 2
 
-    const sx = (i) => P + (i * (W - P * 2)) / denomX
-    const sy = (t) => H - P - ((t - minVal) / denomY) * (H - P * 2)
+  const scaleX = (i) => P + (i * (W - P * 2)) / (week.length - 1)
+  const scaleY = (t) => H - P - ((t - minT) / (maxT - minT)) * (H - P * 2)
 
-    const hi = week.map((w, i) => `${i === 0 ? 'M' : 'L'} ${sx(i)} ${sy(w.hi)}`).join(' ')
-    const lo = week.map((w, i) => `${i === 0 ? 'M' : 'L'} ${sx(i)} ${sy(w.lo)}`).join(' ')
-    const area = `${hi} L ${sx(week.length - 1)} ${H - P} L ${sx(0)} ${H - P} Z`
-    const peak = week.reduce((best, item) => (item.rain > best.rain ? item : best), week[0])
+  const hiPath = useMemo(() => week.map((w, i) => `${i === 0 ? 'M' : 'L'} ${scaleX(i)} ${scaleY(w.hi)}`).join(' '), [])
+  const loPath = useMemo(() => week.map((w, i) => `${i === 0 ? 'M' : 'L'} ${scaleX(i)} ${scaleY(w.lo)}`).join(' '), [])
+  const areaPath = `${hiPath} L ${scaleX(week.length - 1)} ${H - P} L ${scaleX(0)} ${H - P} Z`
 
-    return { maxT: maxVal, minT: minVal, hiPath: hi, loPath: lo, areaPath: area, peakDay: peak }
-  }, [week])
-
-  if (week.length === 0) return null
-
-  const denomX = Math.max(week.length - 1, 1)
-  const denomY = Math.max(maxT - minT, 1)
-  const scaleX = (i) => P + (i * (W - P * 2)) / denomX
-  const scaleY = (t) => H - P - ((t - minT) / denomY) * (H - P * 2)
+  const maxRain = Math.max(...week.map(w => w.rain))
 
   return (
     <div className="glass rounded-3xl p-6">
@@ -64,9 +55,9 @@ export default function ForecastChart({ daily }) {
           </defs>
 
           {/* grid */}
-          {[0, 1, 2, 3].map((i) => {
+          {[0, 1, 2, 3].map(i => {
             const y = P + i * ((H - P * 2) / 3)
-            return <line key={i} x1={P} x2={W - P} y1={y} y2={y} stroke="rgba(15,23,42,0.06)" strokeDasharray="4 4" />
+            return <line key={i} x1={P} x2={W - P} y1={y} y2={y} stroke="rgba(15,23,42,0.06)" strokeDasharray="4 4"/>
           })}
 
           {/* rain bars */}
@@ -74,7 +65,7 @@ export default function ForecastChart({ daily }) {
             const x = scaleX(i) - 10
             const barH = (w.rain / 100) * (H - P * 2) * 0.55
             const y = H - P - barH
-            return <rect key={w.date || i} x={x} y={y} width="20" height={barH} rx="6" fill="url(#areaG)" stroke="#38bdf8" strokeOpacity="0.4" />
+            return <rect key={i} x={x} y={y} width="20" height={barH} rx="6" fill="url(#areaG)" stroke="#38bdf8" strokeOpacity="0.4"/>
           })}
 
           {/* area */}
@@ -87,23 +78,20 @@ export default function ForecastChart({ daily }) {
 
           {/* points */}
           {week.map((w, i) => (
-            <g key={w.date || i}>
+            <g key={i}>
               <circle cx={scaleX(i)} cy={scaleY(w.hi)} r="5" fill="#fff" stroke="#1a663b" strokeWidth="3" />
               <circle cx={scaleX(i)} cy={scaleY(w.lo)} r="4" fill="#fff" stroke="#82d19f" strokeWidth="2.5" />
               <text x={scaleX(i)} y={scaleY(w.hi) - 12} textAnchor="middle" fontSize="11" fontWeight="800" fill="#1a663b">{w.hi}°</text>
-              <text x={scaleX(i)} y={H - 8} textAnchor="middle" fontSize="12" fontWeight="700" fill="#64748b">{w.shortDay}</text>
+              <text x={scaleX(i)} y={H - 8} textAnchor="middle" fontSize="12" fontWeight="700" fill="#64748b">{w.d}</text>
             </g>
           ))}
         </svg>
       </div>
 
-      {peakDay && (
-        <div className="mt-4 flex items-center gap-2 text-xs text-slate-500 justify-end">
-          <CloudRain className="w-4 h-4 text-sky-500" />
-          Peak rainfall: <b className="text-slate-700">{peakDay.shortDay} ({peakDay.rain}% · {peakDay.precipSum} mm)</b> ·{' '}
-          {peakDay.rain >= 50 ? 'Plan indoor tasks' : 'Low rain risk'}
-        </div>
-      )}
+      <div className="mt-4 flex items-center gap-2 text-xs text-slate-500 justify-end">
+        <CloudRain className="w-4 h-4 text-sky-500" />
+        Peak rainfall: <b className="text-slate-700">Wed ({maxRain}%)</b> · Plan indoor tasks
+      </div>
     </div>
   )
 }

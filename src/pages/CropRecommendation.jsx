@@ -51,33 +51,18 @@ export default function CropRecommendation() {
   const { currentUser, userData } = useAuth()
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState(null)
-  const [saveStatus, setSaveStatus] = useState(null)
 
   const handleGenerate = async (form) => {
     setLoading(true)
     setResult(null)
-    setSaveStatus(null)
     
     if (currentUser) {
       try {
         const userRef = doc(db, 'users', currentUser.uid)
-        await setDoc(userRef, { farmerDetails: form, updatedAt: new Date() }, { merge: true })
-        setSaveStatus({
-          type: 'saved',
-          message: `Farm details saved to Firebase (${form.village}, ${form.district}, ${form.state}). Weather Intelligence will use this location.`,
-        })
+        await setDoc(userRef, { farmerDetails: form }, { merge: true })
       } catch (err) {
         console.error('Error saving farmer details:', err)
-        setSaveStatus({
-          type: 'error',
-          message: `Failed to save to Firebase: ${err?.message || err?.code || 'Please check Firestore permissions or internet connection.'}`,
-        })
       }
-    } else {
-      setSaveStatus({
-        type: 'guest',
-        message: 'You are not signed in. Sign in so your farm details save to Firebase and sync with Weather.',
-      })
     }
 
     // Simulate backend → Weather API → Gemini
@@ -112,25 +97,6 @@ export default function CropRecommendation() {
             </div>
 
             {/* Split layout */}
-            {saveStatus && (
-              <div
-                className={`glass rounded-2xl px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 ${
-                  saveStatus.type === 'saved'
-                    ? 'border-emerald-200 bg-emerald-50/80 text-emerald-900'
-                    : saveStatus.type === 'error'
-                      ? 'border-red-200 bg-red-50/80 text-red-800'
-                      : 'border-amber-200 bg-amber-50/80 text-amber-900'
-                }`}
-              >
-                <span>{saveStatus.message}</span>
-                {saveStatus.type === 'guest' && (
-                  <a href="#/login" className="text-xs font-bold text-brand-700 hover:underline shrink-0">
-                    Sign In →
-                  </a>
-                )}
-              </div>
-            )}
-
             <div className="grid gap-6 lg:grid-cols-5">
               <div className="reveal lg:col-span-2">
                 <FarmerForm onGenerate={handleGenerate} loading={loading} initialData={userData?.farmerDetails} />

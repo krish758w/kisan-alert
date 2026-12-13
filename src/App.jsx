@@ -14,14 +14,9 @@ import Alerts from './pages/Alerts'
 import DiseaseScan from './pages/DiseaseScan'
 import Login from './pages/Login'
 import Register from './pages/Register'
-import Profile from './pages/Profile'
 import useReveal from './hooks/useReveal'
 import { AuthProvider } from './context/AuthContext'
-<<<<<<< Updated upstream
 import ProtectedRoute from './components/ProtectedRoute'
-=======
-import { WeatherProvider } from './context/WeatherContext'
->>>>>>> Stashed changes
 
 function Landing() {
   useReveal()
@@ -63,9 +58,7 @@ export default function App() {
 
   return (
     <AuthProvider>
-      <WeatherProvider>
-        <AppContent route={route} />
-      </WeatherProvider>
+      <AppContent route={route} />
     </AuthProvider>
   )
 }
@@ -74,19 +67,10 @@ function AppContent({ route }) {
   if (route.startsWith('#/dashboard')) return <ProtectedRoute><Dashboard /></ProtectedRoute>
   if (route.startsWith('#/login')) return <Login />
   if (route.startsWith('#/register')) return <Register />
-<<<<<<< Updated upstream
   if (route.startsWith('#/crop')) return <ProtectedRoute><CropRecommendation /></ProtectedRoute>
   if (route.startsWith('#/weather')) return <ProtectedRoute><Weather /></ProtectedRoute>
   if (route.startsWith('#/call')) return <ProtectedRoute><CallAgent /></ProtectedRoute>
   if (route.startsWith('#/alerts')) return <ProtectedRoute><Alerts /></ProtectedRoute>
   if (route.startsWith('#/disease')) return <ProtectedRoute><DiseaseScan /></ProtectedRoute>
-=======
-  if (route.startsWith('#/crop')) return <CropRecommendation />
-  if (route.startsWith('#/weather')) return <Weather />
-  if (route.startsWith('#/call')) return <CallAgent />
-  if (route.startsWith('#/alerts')) return <Alerts />
-  if (route.startsWith('#/disease')) return <DiseaseScan />
-  if (route.startsWith('#/profile')) return <Profile />
->>>>>>> Stashed changes
   return <Landing />
 }

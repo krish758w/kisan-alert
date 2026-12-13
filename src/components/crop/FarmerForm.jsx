@@ -1,144 +1,35 @@
 import React, { useState, useEffect } from 'react'
-import { MapPin, Map, Home, Ruler, CalendarRange, Sprout, Droplets, Layers, Sparkles, AlertCircle } from 'lucide-react'
-import {
-  STATES,
-  findConflictingStateForPlace,
-  getDistrictsForState,
-  getVillagesForDistrict,
-} from '../../data/indiaLocations'
+import { MapPin, Map, Home, Ruler, CalendarRange, Sprout, Droplets, Layers, Sparkles } from 'lucide-react'
 
+const STATES = ['Maharashtra', 'Karnataka', 'Punjab', 'Uttar Pradesh', 'Tamil Nadu', 'Bihar', 'Madhya Pradesh', 'Gujarat', 'Telangana', 'West Bengal']
 const SEASONS = ['Kharif', 'Rabi', 'Zaid']
 const SOIL_TYPES = ['Loam', 'Clay', 'Sandy', 'Black Cotton', 'Red', 'Silty', 'Alluvial']
 const WATER_LEVELS = ['Low', 'Moderate', 'High', 'Rain-fed only']
 const CROPS = ['Wheat', 'Rice', 'Cotton', 'Soybean', 'Sugarcane', 'Maize', 'Groundnut', 'Onion', 'Tomato', 'None']
-const OTHER_VILLAGE_OPTION = '__other__'
-
-function normalizeLocationFields(data) {
-  const state = STATES.includes(data?.state) ? data.state : STATES[0]
-  const validDistricts = getDistrictsForState(state)
-  const district = validDistricts.includes(data?.district) ? data.district : validDistricts[0] || ''
-  const validVillages = getVillagesForDistrict(state, district)
-  const rawVillage = data?.village?.trim() || ''
-  const isListedVillage = validVillages.includes(rawVillage)
-  const conflict = rawVillage ? findConflictingStateForPlace(rawVillage, state, district) : null
-
-  return {
-    state,
-    district,
-    village: isListedVillage || (rawVillage && !conflict) ? rawVillage : validVillages[0] || '',
-    isCustomVillage: Boolean(rawVillage && !isListedVillage && !conflict),
-  }
-}
 
 export default function FarmerForm({ onGenerate, loading, initialData }) {
-  const [form, setForm] = useState(() => {
-    const loc = normalizeLocationFields(initialData)
-    return {
-      state: loc.state,
-      district: loc.district,
-      village: loc.village,
-      landArea: initialData?.landArea || '2.5',
-      season: initialData?.season || 'Kharif',
-      currentCrop: initialData?.currentCrop || 'Wheat',
-      water: initialData?.water || 'Moderate',
-      soil: initialData?.soil || 'Black Cotton',
-    }
+  const [form, setForm] = useState(initialData || {
+    state: 'Maharashtra',
+    district: 'Nashik',
+    village: 'Sinnar',
+    landArea: '2.5',
+    season: 'Kharif',
+    currentCrop: 'Wheat',
+    water: 'Moderate',
+    soil: 'Black Cotton',
   })
-
-  const [isCustomVillage, setIsCustomVillage] = useState(() => normalizeLocationFields(initialData).isCustomVillage)
-  const [locationError, setLocationError] = useState('')
 
   useEffect(() => {
     if (initialData) {
-      const loc = normalizeLocationFields(initialData)
-      setForm({
-        ...initialData,
-        state: loc.state,
-        district: loc.district,
-        village: loc.village,
-      })
-      setIsCustomVillage(loc.isCustomVillage)
-      setLocationError('')
+      setForm(initialData)
     }
   }, [initialData])
-
-  const districts = getDistrictsForState(form.state)
-  const villages = getVillagesForDistrict(form.state, form.district)
-
-  const handleStateChange = (e) => {
-    const nextState = e.target.value
-    const nextDistricts = getDistrictsForState(nextState)
-    const nextDistrict = nextDistricts[0] || ''
-    const nextVillages = getVillagesForDistrict(nextState, nextDistrict)
-    setForm({
-      ...form,
-      state: nextState,
-      district: nextDistrict,
-      village: nextVillages[0] || '',
-    })
-    setIsCustomVillage(false)
-    setLocationError('')
-  }
-
-  const handleDistrictChange = (e) => {
-    const nextDistrict = e.target.value
-    const nextVillages = getVillagesForDistrict(form.state, nextDistrict)
-    setForm({
-      ...form,
-      district: nextDistrict,
-      village: nextVillages[0] || '',
-    })
-    setIsCustomVillage(false)
-    setLocationError('')
-  }
-
-  const handleVillageSelectChange = (e) => {
-    const val = e.target.value
-    setLocationError('')
-    if (val === OTHER_VILLAGE_OPTION) {
-      setIsCustomVillage(true)
-      setForm({ ...form, village: '' })
-    } else {
-      setIsCustomVillage(false)
-      setForm({ ...form, village: val })
-    }
-  }
-
-  const handleCustomVillageChange = (e) => {
-    const val = e.target.value
-    setForm({ ...form, village: val })
-    const conflict = findConflictingStateForPlace(val, form.state, form.district)
-    if (conflict) {
-      setLocationError(`"${val.trim()}" belongs to ${conflict}, not ${form.district}, ${form.state}.`)
-    } else {
-      setLocationError('')
-    }
-  }
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
   const submit = (e) => {
     e.preventDefault()
-
-    if (!districts.includes(form.district)) {
-      setLocationError(`Selected district "${form.district}" does not belong to ${form.state}.`)
-      return
-    }
-
-    const trimmedVillage = form.village.trim()
-    if (!trimmedVillage) {
-      setLocationError(`Please select or enter a valid village/tehsil in ${form.district}, ${form.state}.`)
-      return
-    }
-
-    const conflict = findConflictingStateForPlace(trimmedVillage, form.state, form.district)
-    if (conflict) {
-      setLocationError(`"${trimmedVillage}" belongs to ${conflict}, not ${form.district}, ${form.state}.`)
-      return
-    }
-
-    setLocationError('')
-    onGenerate({ ...form, village: trimmedVillage })
+    onGenerate(form)
   }
 
   return (
@@ -155,42 +46,17 @@ export default function FarmerForm({ onGenerate, loading, initialData }) {
 
       <div className="mt-6 space-y-4">
         <Field icon={<MapPin className="w-4 h-4" />} label="State">
-          <Select value={form.state} onChange={handleStateChange} options={STATES} />
+          <Select value={form.state} onChange={set('state')} options={STATES} />
         </Field>
 
         <div className="grid grid-cols-2 gap-3">
           <Field icon={<Map className="w-4 h-4" />} label="District">
-            <Select value={form.district} onChange={handleDistrictChange} options={districts} />
+            <Input value={form.district} onChange={set('district')} placeholder="e.g. Nashik" />
           </Field>
-          <Field icon={<Home className="w-4 h-4" />} label="Village / Tehsil">
-            <Select
-              value={isCustomVillage ? OTHER_VILLAGE_OPTION : form.village}
-              onChange={handleVillageSelectChange}
-              options={[
-                ...villages.map((v) => ({ value: v, label: v })),
-                { value: OTHER_VILLAGE_OPTION, label: 'Other (Enter village)' },
-              ]}
-            />
+          <Field icon={<Home className="w-4 h-4" />} label="Village">
+            <Input value={form.village} onChange={set('village')} placeholder="e.g. Sinnar" />
           </Field>
         </div>
-
-        {isCustomVillage && (
-          <Field icon={<Home className="w-4 h-4" />} label={`Enter Village in ${form.district}, ${form.state}`}>
-            <Input
-              value={form.village}
-              onChange={handleCustomVillageChange}
-              placeholder={`e.g. Village in ${form.district}`}
-              required
-            />
-          </Field>
-        )}
-
-        {locationError && (
-          <div className="rounded-xl p-2.5 bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>{locationError}</span>
-          </div>
-        )}
 
         <div className="grid grid-cols-2 gap-3">
           <Field icon={<Ruler className="w-4 h-4" />} label="Land Area (acres)">
@@ -263,15 +129,7 @@ function Select({ value, onChange, options }) {
         className="w-full appearance-none px-4 py-2.5 pr-9 rounded-xl bg-white/70 border border-white/70 text-sm text-slate-800
                    focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-400 transition"
       >
-        {options.map((o) => {
-          const optValue = typeof o === 'string' ? o : o.value
-          const optLabel = typeof o === 'string' ? o : o.label
-          return (
-            <option key={optValue} value={optValue}>
-              {optLabel}
-            </option>
-          )
-        })}
+        {options.map((o) => <option key={o}>{o}</option>)}
       </select>
       <svg className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
         <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.13l3.71-3.9a.75.75 0 111.08 1.04l-4.25 4.47a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clipRule="evenodd" />

@@ -21,9 +21,6 @@ export default function Sidebar() {
   const [open, setOpen] = useState(false)
   const { currentUser, userData } = useAuth()
   const userName = userData?.name || currentUser?.displayName || 'Farmer'
-  const farmerLocation = userData?.farmerDetails
-    ? [userData.farmerDetails.district, userData.farmerDetails.state].filter(Boolean).join(', ')
-    : 'Set farm location'
   return (
     <>
       {/* Mobile toggle */}
@@ -63,7 +60,7 @@ export default function Sidebar() {
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-brand-600 grid place-items-center text-white font-bold">{userName.charAt(0).toUpperCase()}</div>
             <div className="min-w-0">
               <div className="text-sm font-bold text-slate-900 truncate">{userName.split(' ')[0]}'s Farm</div>
-              <div className="text-xs text-slate-500 truncate">{farmerLocation}</div>
+              <div className="text-xs text-slate-500 truncate">Nashik, Maharashtra</div>
             </div>
           </div>
 
@@ -95,9 +92,9 @@ export default function Sidebar() {
           </div>
 
           <div className="mt-4 pt-4 border-t border-white/60 flex items-center justify-between text-slate-500">
-            <a href="#/profile" className="flex items-center gap-2 text-sm hover:text-brand-700">
+            <button className="flex items-center gap-2 text-sm hover:text-brand-700">
               <Settings className="w-4 h-4" /> Settings
-            </a>
+            </button>
             <button 
               className="flex items-center gap-2 text-sm hover:text-red-500"
               onClick={async () => {
