@@ -15,6 +15,7 @@ import DiseaseScan from './pages/DiseaseScan'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Profile from './pages/Profile'
+import Insights from './pages/Insights'
 import useReveal from './hooks/useReveal'
 import { AuthProvider } from './context/AuthContext'
 import { WeatherProvider } from './context/WeatherContext'
@@ -80,5 +81,6 @@ function AppContent({ route }) {
   if (route.startsWith('#/alerts')) return <ProtectedRoute><Alerts /></ProtectedRoute>
   if (route.startsWith('#/disease')) return <ProtectedRoute><DiseaseScan /></ProtectedRoute>
   if (route.startsWith('#/profile')) return <ProtectedRoute><Profile /></ProtectedRoute>
+  if (route.startsWith('#/insights')) return <ProtectedRoute><Insights /></ProtectedRoute>
   return <Landing />
 }

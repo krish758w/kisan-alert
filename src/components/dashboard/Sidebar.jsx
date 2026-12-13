@@ -15,7 +15,7 @@ const nav = [
   { icon: Bug, key: 'nav.disease', href: '#/disease' },
   { icon: PhoneCall, key: 'nav.call', href: '#/call' },
   { icon: MessageSquare, key: 'nav.alerts', href: '#/alerts' },
-  { icon: BarChart3, key: 'nav.insights', href: '#' },
+  { icon: BarChart3, key: 'nav.insights', href: '#/insights' },
 ]
 
 export default function Sidebar() {
